@@ -1,0 +1,30 @@
+name: Build Basalt SO
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository and submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Setup Android NDK r28b
+        id: setup-ndk
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r28b
+
+      - name: Build libbasalt-744-full.so
+        env:
+          ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
+        run: make -C native MODE=release ARM_ENGINE=744 ARM_FULL=1 -j$(nproc)
+
+      - name: Upload compiled .so
+        uses: actions/upload-artifact@v4
+        with:
+          name: libbasalt-744-full
+          path: native/libbasalt-744-full.so
